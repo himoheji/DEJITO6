@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    html, body {
+      margin: 0; padding: 0;
+      /* 窓の端っこ1pxを「あえて」空けることで、OSにリサイズを強制認識させる */
+      height: calc(100vh - 2px); 
+      width: calc(100vw - 2px);
+      margin: 1px; 
+      background: rgba(10, 10, 10, 0.8);
+      color: #00ffcc;
+      font-family: 'Consolas', monospace;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      border: 2px solid rgba(0, 255, 204, 0.5);
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    #clock {
+      font-weight: bold;
+      cursor: move;
+      font-size: 20vw;
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      /* 重要：窓の端っこ(padding)をドラッグ不可にすることでリサイズを優先 */
+      -webkit-app-region: drag;
+    }
+  </style>
+</head>
+<body>
+  <div id="clock">00:00:00</div>
+  <script>
+    function update() {
+      document.getElementById('clock').innerText = new Date().toLocaleTimeString('ja-JP', { hour12: false });
+    }
+    setInterval(update, 1000);
+    update();
+  </script>
+</body>
+</html>

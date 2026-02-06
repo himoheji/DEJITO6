@@ -1,0 +1,30 @@
+{
+  "name": "DEJITO6",
+  "version": "1.0.0",
+  "description": "DEJITO6 Digital Clock",
+  "main": "main.js",
+  "author": "User",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.example.dejito6",
+    "productName": "DEJITO6",
+    "win": {
+      "target": "portable",
+      "artifactName": "DEJITO6.exe"
+    },
+    "linux": {
+      "target": "zip",
+      "artifactName": "DEJITO6_Linux.zip"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  }
+}
