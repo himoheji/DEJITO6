@@ -5,10 +5,7 @@
   <style>
     html, body {
       margin: 0; padding: 0;
-      /* 窓の端っこ1pxを「あえて」空けることで、OSにリサイズを強制認識させる */
-      height: calc(100vh - 2px); 
-      width: calc(100vw - 2px);
-      margin: 1px; 
+      height: 100vh; width: 100vw;
       background: rgba(10, 10, 10, 0.8);
       color: #00ffcc;
       font-family: 'Consolas', monospace;
@@ -17,26 +14,60 @@
       border: 2px solid rgba(0, 255, 204, 0.5);
       border-radius: 8px;
       box-sizing: border-box;
+      
+      /* 十字（move）は一切使わず、常に標準の矢印にする */
+      cursor: default !important; 
+      user-select: none;
     }
     #clock {
       font-weight: bold;
-      cursor: move;
       font-size: 20vw;
-      width: 100%; height: 100%;
-      display: flex; align-items: center; justify-content: center;
-      /* 重要：窓の端っこ(padding)をドラッグ不可にすることでリサイズを優先 */
-      -webkit-app-region: drag;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
   <div id="clock">00:00:00</div>
+
   <script>
+    const { ipcRenderer } = require('electron');
+    const clock = document.getElementById('clock');
+
     function update() {
-      document.getElementById('clock').innerText = new Date().toLocaleTimeString('ja-JP', { hour12: false });
+      clock.innerText = new Date().toLocaleTimeString('ja-JP', { hour12: false });
     }
     setInterval(update, 1000);
     update();
+
+    // --- 自作ドラッグ（十字アイコンを一切出さない版） ---
+    let isDragging = false;
+    let offset = { x: 0, y: 0 };
+
+    window.addEventListener('mousedown', (e) => {
+      if (e.button === 0) { // 左クリック時のみ移動
+        isDragging = true;
+        offset = { x: e.screenX, y: e.screenY };
+        // ここにアイコンを変える命令がありましたが、削除しました
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isDragging) {
+        const deltaX = e.screenX - offset.x;
+        const deltaY = e.screenY - offset.y;
+        ipcRenderer.send('move-window', { x: deltaX, y: deltaY });
+        offset = { x: e.screenX, y: e.screenY };
+      }
+    });
+
+    window.addEventListener('mouseup', () => { 
+      isDragging = false; 
+      // ここにアイコンを戻す命令がありましたが、削除しました
+    });
+
+    window.addEventListener('dblclick', () => {
+      ipcRenderer.send('toggle-size');
+    });
   </script>
 </body>
 </html>
